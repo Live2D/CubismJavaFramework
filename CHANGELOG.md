@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
+## [5-r.6] - 2026-12-24
+
+### Added
+
+* Add `getOverrideFlagForParameterRepeat()` method to `CubismModel` class.
+
+### Changed
+
+* Change the compile and target SDK version of Android OS to 17.0 (API 37).
+  * Upgrade the version of Android Gradle Plugin from 8.6.1 to 9.1.1.
+  * Upgrade the version of Gradle from 8.7 to 9.3.1.
+  * Upgrade the compile and target compatibility of Java from 7 to 8.
+  * Change the minimum version of Android Studio to Panda 3 | 2025.3.3 Patch 1.
+  * Clean up deprecated build settings (`android.enableJetifier`, `package` attribute in `AndroidManifest.xml`, root `task clean` definition).
+  * Upgrade the version of foojay-resolver-convention plugin from 0.10.0 to 1.0.0.
+* Change mask rectangle calculation to be based on the mask Drawable when HighPrecisionMask is enabled.
+  * Change the masked drawing shaders to clip fragments outside the mask rectangle.
+
+### Fixed
+
+* Fix `CubismModel` index-based Setter/Getter methods to validate index range and return safely with an error log instead of crashing on out-of-range access.
+* Fix `drawOffscreen()` and `drawDrawable()` methods in `CubismRendererAndroid` class to fully skip clipping mask processing when the mask is not in use.
+* Fix an issue where clipping masks could interfere with each other or disappear when HighPrecisionMask is disabled.
+* Fix an issue where the list of child Drawable indices collected for masked offscreens grew every frame without being cleared.
+* Fix an issue where the edges of clipping masks appeared jagged.
+
+
 ## [5-r.5] - 2026-06-04
 
 ### Added
@@ -335,6 +362,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 * New released!
 
 
+[5-r.6]: https://github.com/Live2D/CubismJavaFramework/compare/5-r.5...5-r.6
 [5-r.5]: https://github.com/Live2D/CubismJavaFramework/compare/5-r.5-beta.1.1...5-r.5
 [5-r.5-beta.1.1]: https://github.com/Live2D/CubismJavaFramework/compare/5-r.5-beta.1...5-r.5-beta.1.1
 [5-r.5-beta.1]: https://github.com/Live2D/CubismJavaFramework/compare/5-r.4.1...5-r.5-beta.1

@@ -130,6 +130,17 @@ public class CubismDebug {
     }
 
     /**
+     * Outputs an error log when the index is out of range.
+     *
+     * @param funcName the name of the caller function
+     * @param index    the specified index
+     * @param range    the maximum valid index
+     */
+    public static void checkIndexOutOfRangeError(String funcName, int index, int range) {
+        cubismLogError("%s() : index is out of range. index = %d, valid range = [0, %d].", funcName, index, range);
+    }
+
+    /**
      * Private constructor
      */
     private CubismDebug() {}
