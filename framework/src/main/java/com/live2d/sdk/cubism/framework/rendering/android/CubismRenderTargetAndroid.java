@@ -119,6 +119,23 @@ public class CubismRenderTargetAndroid implements ICubismRenderTarget {
 
     @Override
     public void createRenderTarget(final int displayBufferWidth, final int displayBufferHeight, final int[] colorBuffer) {
+        createRenderTarget(displayBufferWidth, displayBufferHeight, colorBuffer, GL_NEAREST);
+    }
+
+    /**
+     * Create the CubismRenderTarget with the specified texture filter.
+     *
+     * @param displayBufferWidth buffer width
+     * @param displayBufferHeight buffer height
+     * @param colorBuffer if non-null, use colorBuffer as pixel storage area.
+     * @param filter minification and magnification filter of the texture to be created (not applied if colorBuffer is specified)
+     */
+    public void createRenderTarget(
+        final int displayBufferWidth,
+        final int displayBufferHeight,
+        final int[] colorBuffer,
+        final int filter
+    ) {
         // いったん削除
         destroyRenderTarget();
 
@@ -142,8 +159,8 @@ public class CubismRenderTargetAndroid implements ICubismRenderTarget {
                 null);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
             glBindTexture(GL_TEXTURE_2D, 0);
 
             isColorBufferInherited = false;

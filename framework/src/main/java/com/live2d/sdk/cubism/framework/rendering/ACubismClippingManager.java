@@ -161,8 +161,17 @@ public abstract class ACubismClippingManager<
             // 1つのクリッピングマスクに関して
             T_ClippingContext cc = clippingContextListForMask.get(clipIndex);
 
-            // このクリップを利用する描画オブジェクト群全体を囲む矩形を計算
-            calcClippedTotalBounds(model, cc, drawableObjectType);
+            // Resolve the indices of the masked Drawables.
+            final List<Integer> clippedDrawableIndices = resolveClippedDrawableIndices(model, cc, drawableObjectType);
+
+            // HighPrecisionMask does not split the mask buffer, so the rectangle is based on the mask Drawables.
+            if (calcMaskDrawableTotalBounds(model, cc)) {
+                // The rectangle is set from the mask Drawables; isUsing depends on the masked Drawables.
+                cc.isUsing = hasAnyValidDrawableVertices(model, clippedDrawableIndices);
+            } else {
+                // If the mask Drawables have no valid vertices, fall back to the rectangle of the masked Drawables.
+                applyClippedDrawableBounds(model, cc, clippedDrawableIndices);
+            }
 
             if (cc.isUsing) {
                 usingClipCount++;   // 使用中としてカウント
@@ -357,6 +366,7 @@ public abstract class ACubismClippingManager<
                     // 何もしない。
                 } else if (layoutCount == 1) {
                     // 全てをそのまま使う。
+                    curClipIndex = findUsingClipIndex(curClipIndex);
                     T_ClippingContext cc = clippingContextListForMask.get(curClipIndex++);
                     cc.layoutChannelIndex = channelIndex;
                     csmRectF bounds = cc.layoutBounds;
@@ -371,6 +381,7 @@ public abstract class ACubismClippingManager<
                     for (int i = 0; i < layoutCount; i++) {
                         final int xpos = i % 2;
 
+                        curClipIndex = findUsingClipIndex(curClipIndex);
                         T_ClippingContext cc = clippingContextListForMask.get(curClipIndex++);
                         cc.layoutChannelIndex = channelIndex;
                         csmRectF bounds = cc.layoutBounds;
@@ -389,6 +400,7 @@ public abstract class ACubismClippingManager<
                         final int xpos = i % 2;
                         final int ypos = i / 2;
 
+                        curClipIndex = findUsingClipIndex(curClipIndex);
                         T_ClippingContext cc = clippingContextListForMask.get(curClipIndex++);
                         cc.layoutChannelIndex = channelIndex;
                         csmRectF bounds = cc.layoutBounds;
@@ -406,6 +418,7 @@ public abstract class ACubismClippingManager<
                         final int xpos = i % 3;
                         final int ypos = i / 3;
 
+                        curClipIndex = findUsingClipIndex(curClipIndex);
                         T_ClippingContext cc = clippingContextListForMask.get(curClipIndex++);
                         cc.layoutChannelIndex = channelIndex;
                         csmRectF bounds = cc.layoutBounds;
@@ -434,6 +447,7 @@ public abstract class ACubismClippingManager<
                     // 引き続き実行する場合、 SetupShaderProgramでオーバーアクセスが発生するので仕方なく適当に入れておく。
                     // もちろん描画結果はろくなことにならない。
                     for (int i = 0; i < layoutCount; i++) {
+                        curClipIndex = findUsingClipIndex(curClipIndex);
                         T_ClippingContext cc = clippingContextListForMask.get(curClipIndex++);
                         cc.layoutChannelIndex = 0;
 
@@ -510,7 +524,7 @@ public abstract class ACubismClippingManager<
     }
 
     /**
-     * マスクされる描画オブジェクト群全体を囲む矩形（モデル座標系）を計算する。
+     * 低精度マスク用に、被マスク描画オブジェクト群全体を囲む矩形（モデル座標系）を計算する。
      *
      * @param model              モデルのインスタンス
      * @param clippingContext    クリッピングマスクのコンテキスト
@@ -521,98 +535,171 @@ public abstract class ACubismClippingManager<
         T_ClippingContext clippingContext,
         CubismRenderer.DrawableObjectType drawableObjectType
     ) {
-        // 被クリッピングマスク（マスクされる描画オブジェクト）の全体の矩形
-        float clippedDrawTotalMinX = Float.MAX_VALUE;
-        float clippedDrawTotalMinY = Float.MAX_VALUE;
-        float clippedDrawTotalMaxX = -Float.MAX_VALUE;
-        float clippedDrawTotalMaxY = -Float.MAX_VALUE;
+        final List<Integer> clippedDrawableIndices = resolveClippedDrawableIndices(
+            model,
+            clippingContext,
+            drawableObjectType
+        );
+        applyClippedDrawableBounds(model, clippingContext, clippedDrawableIndices);
+    }
 
-        // このマスクが実際に必要か判定する。
-        // このクリッピングを利用する「描画オブジェクト」がひとつでも使用可能であればマスクを生成する必要がある。
-        int clippedDrawCount = 0;
+    /**
+     * Calculates the rectangle (in model coordinates) enclosing all mask Drawables and overwrites allClippedDrawRect.
+     * Since HighPrecisionMask does not split the mask buffer, basing the rectangle on the mask Drawables
+     * reduces flickering at the mask edges. The caller is responsible for setting isUsing.
+     *
+     * @param model           the model instance
+     * @param clippingContext the clipping context
+     * @return true if the rectangle was overwritten, false if the mask Drawables have no valid vertices
+     */
+    public boolean calcMaskDrawableTotalBounds(CubismModel model, T_ClippingContext clippingContext) {
+        if (!accumulateDrawableIndicesBounds(
+            model,
+            clippingContext.clippingIdList,
+            clippingContext.clippingIdCount,
+            tmpTotalBounds
+        )) {
+            return false;
+        }
+        applyBoundsToRect(clippingContext.allClippedDrawRect, tmpTotalBounds);
+        return true;
+    }
+
+    /**
+     * Calculates the min/max of the rectangle (in model coordinates) enclosing the vertices of one Drawable.
+     *
+     * @param drawableVertices    the vertex array
+     * @param drawableVertexCount the number of vertices
+     * @param outBounds           the destination of the result {minX, minY, maxX, maxY}
+     * @return true if there is at least one valid vertex, false otherwise
+     */
+    public boolean calcDrawableVerticesBounds(float[] drawableVertices, int drawableVertexCount, float[] outBounds) {
+        resetBounds(outBounds);
+        final int loop = drawableVertexCount * VERTEX_STEP;
+        for (int pi = VERTEX_OFFSET; pi < loop; pi += VERTEX_STEP) {
+            final float x = drawableVertices[pi];
+            final float y = drawableVertices[pi + 1];
+            if (x < outBounds[0]) {
+                outBounds[0] = x;
+            }
+            if (y < outBounds[1]) {
+                outBounds[1] = y;
+            }
+            if (x > outBounds[2]) {
+                outBounds[2] = x;
+            }
+            if (y > outBounds[3]) {
+                outBounds[3] = y;
+            }
+        }
+        return outBounds[0] != Float.MAX_VALUE;
+    }
+
+    /**
+     * Resolves the indices of the masked Drawables.
+     * For OFFSCREEN, the child Drawables are collected into an internal reusable list,
+     * so the returned list is overwritten on the next call.
+     *
+     * @param model              the model instance
+     * @param clippingContext    the clipping context
+     * @param drawableObjectType the type of the objects to process
+     * @return the indices of the masked Drawables
+     */
+    public List<Integer> resolveClippedDrawableIndices(
+        CubismModel model,
+        T_ClippingContext clippingContext,
+        CubismRenderer.DrawableObjectType drawableObjectType
+    ) {
         switch (drawableObjectType) {
             case DRAWABLE:
             default:
-                clippedDrawCount = clippingContext.clippedDrawableIndexList.size();
-                break;
+                return clippingContext.clippedDrawableIndexList;
             case OFFSCREEN: {
+                clippedOffscreenChildDrawableIndexList.clear();
                 final int clippedOffscreenCount = clippingContext.clippedOffscreenIndexList.size();
-                // マスクを使用する描画オブジェクトの描画される矩形を求める。
-                for (int clippedOffscreenIndex = 0; clippedOffscreenIndex < clippedOffscreenCount; clippedOffscreenIndex++) {
-                    final int offscreenIndex = clippingContext.clippedOffscreenIndexList.get(clippedOffscreenIndex);
+                for (int i = 0; i < clippedOffscreenCount; i++) {
+                    final int offscreenIndex = clippingContext.clippedOffscreenIndexList.get(i);
                     collectOffscreenChildDrawableIndexList(model, offscreenIndex, clippedOffscreenChildDrawableIndexList);
                 }
-                clippedDrawCount = clippedOffscreenChildDrawableIndexList.size();
-                break;
+                return clippedOffscreenChildDrawableIndexList;
             }
         }
+    }
 
-        for (int clippedObjectIndex = 0; clippedObjectIndex < clippedDrawCount; clippedObjectIndex++) {
-            int drawableVertexCount = 0;
-            float[] drawableVertices;
-
-            // マスクを使用する描画オブジェクトの描画される矩形を求める。
-            switch (drawableObjectType) {
-                case DRAWABLE:
-                default: {
-                    final int drawableIndex = clippingContext.clippedDrawableIndexList.get(clippedObjectIndex);
-                    drawableVertexCount = model.getDrawableVertexCount(drawableIndex);
-                    drawableVertices = model.getDrawableVertices(drawableIndex);
-                    break;
-                }
-                case OFFSCREEN: {
-                    final int drawableIndex = clippedOffscreenChildDrawableIndexList.get(clippedObjectIndex);
-                    drawableVertexCount = model.getDrawableVertexCount(drawableIndex);
-                    drawableVertices = model.getDrawableVertices(drawableIndex);
-                    break;
-                }
-            }
-
-            float minX = Float.MAX_VALUE;
-            float minY = Float.MAX_VALUE;
-            float maxX = -Float.MAX_VALUE;
-            float maxY = -Float.MAX_VALUE;
-
-            int loop = drawableVertexCount * VERTEX_STEP;
-            for (int pi = VERTEX_OFFSET; pi < loop; pi += VERTEX_STEP) {
-                float x = drawableVertices[pi];
-                float y = drawableVertices[pi + 1];
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
-            }
-
-            if (minX == Float.MAX_VALUE) {
-                continue;   // 有効な点が1つも取れなかったのでスキップする
-            }
-
-            // 全体の矩形に反映
-            if (minX < clippedDrawTotalMinX) clippedDrawTotalMinX = minX;
-            if (minY < clippedDrawTotalMinY) clippedDrawTotalMinY = minY;
-            if (maxX > clippedDrawTotalMaxX) clippedDrawTotalMaxX = maxX;
-            if (maxY > clippedDrawTotalMaxY) clippedDrawTotalMaxY = maxY;
+    /**
+     * Calculates the min/max of the rectangle (in model coordinates) enclosing all the given Drawables.
+     * Used for the masked Drawables (List).
+     *
+     * @param model           the model instance
+     * @param drawableIndices the list of indices of the target Drawables
+     * @param outBounds       the destination of the result {minX, minY, maxX, maxY}
+     * @return true if there is at least one valid vertex, false otherwise
+     */
+    public boolean accumulateDrawableIndicesBounds(
+        CubismModel model,
+        List<Integer> drawableIndices,
+        float[] outBounds
+    ) {
+        resetBounds(outBounds);
+        for (int i = 0; i < drawableIndices.size(); i++) {
+            mergeDrawableBounds(model, drawableIndices.get(i), outBounds);
         }
+        return outBounds[0] != Float.MAX_VALUE;
+    }
 
-        if (clippedDrawTotalMinX == Float.MAX_VALUE) {
-            clippingContext.isUsing = false;
-
-            csmRectF clippedDrawRect = clippingContext.allClippedDrawRect;
-            clippedDrawRect.setX(0.0f);
-            clippedDrawRect.setY(0.0f);
-            clippedDrawRect.setWidth(0.0f);
-            clippedDrawRect.setHeight(0.0f);
-        } else {
-            clippingContext.isUsing = true;
-            float w = clippedDrawTotalMaxX - clippedDrawTotalMinX;
-            float h = clippedDrawTotalMaxY - clippedDrawTotalMinY;
-
-            csmRectF clippedDrawRect = clippingContext.allClippedDrawRect;
-            clippedDrawRect.setX(clippedDrawTotalMinX);
-            clippedDrawRect.setY(clippedDrawTotalMinY);
-            clippedDrawRect.setWidth(w);
-            clippedDrawRect.setHeight(h);
+    /**
+     * Calculates the min/max of the rectangle (in model coordinates) enclosing all the given Drawables.
+     * Used for the mask Drawables (clippingIdList).
+     *
+     * @param model           the model instance
+     * @param drawableIndices the array of indices of the target Drawables
+     * @param drawableCount   the number of indices
+     * @param outBounds       the destination of the result {minX, minY, maxX, maxY}
+     * @return true if there is at least one valid vertex, false otherwise
+     */
+    public boolean accumulateDrawableIndicesBounds(
+        CubismModel model,
+        int[] drawableIndices,
+        int drawableCount,
+        float[] outBounds
+    ) {
+        resetBounds(outBounds);
+        for (int i = 0; i < drawableCount; i++) {
+            mergeDrawableBounds(model, drawableIndices[i], outBounds);
         }
+        return outBounds[0] != Float.MAX_VALUE;
+    }
+
+    /**
+     * Determines whether any of the given Drawables has valid vertices.
+     *
+     * @param model           the model instance
+     * @param drawableIndices the list of indices of the target Drawables
+     * @return true if at least one Drawable has valid vertices, false otherwise
+     */
+    public boolean hasAnyValidDrawableVertices(CubismModel model, List<Integer> drawableIndices) {
+        for (int i = 0; i < drawableIndices.size(); i++) {
+            final int drawableIndex = drawableIndices.get(i);
+            final float[] drawableVertices = model.getDrawableVertices(drawableIndex);
+            final int drawableVertexCount = model.getDrawableVertexCount(drawableIndex);
+            if (calcDrawableVerticesBounds(drawableVertices, drawableVertexCount, tmpDrawableBounds)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Sets the rectangle (in model coordinates) calculated from the min/max to rect.
+     *
+     * @param rect   the destination rectangle
+     * @param bounds the bounds of the rectangle {minX, minY, maxX, maxY}
+     */
+    public void applyBoundsToRect(csmRectF rect, float[] bounds) {
+        rect.setX(bounds[0]);
+        rect.setY(bounds[1]);
+        rect.setWidth(bounds[2] - bounds[0]);
+        rect.setHeight(bounds[3] - bounds[1]);
     }
 
     /**
@@ -739,4 +826,100 @@ public abstract class ACubismClippingManager<
      * Optimization to avoid memory allocation per frame.
      */
     protected final CubismMatrix44 reusableMatrix = CubismMatrix44.create();
+
+    /**
+     * Resets the min/max to their initial values before calculation.
+     *
+     * @param bounds the rectangle to reset {minX, minY, maxX, maxY}
+     */
+    private static void resetBounds(float[] bounds) {
+        bounds[0] = Float.MAX_VALUE;
+        bounds[1] = Float.MAX_VALUE;
+        bounds[2] = -Float.MAX_VALUE;
+        bounds[3] = -Float.MAX_VALUE;
+    }
+
+    /**
+     * Sets the rectangle enclosing the masked Drawables to allClippedDrawRect and determines isUsing.
+     * If there are no valid vertices, sets isUsing to false and resets the rectangle to zero.
+     *
+     * @param model                  the model instance
+     * @param clippingContext        the clipping context
+     * @param clippedDrawableIndices the list of indices of the masked Drawables
+     */
+    private void applyClippedDrawableBounds(
+        CubismModel model,
+        T_ClippingContext clippingContext,
+        List<Integer> clippedDrawableIndices
+    ) {
+        final csmRectF rect = clippingContext.allClippedDrawRect;
+        if (accumulateDrawableIndicesBounds(model, clippedDrawableIndices, tmpTotalBounds)) {
+            clippingContext.isUsing = true;
+            applyBoundsToRect(rect, tmpTotalBounds);
+        } else {
+            clippingContext.isUsing = false;
+            rect.setX(0.0f);
+            rect.setY(0.0f);
+            rect.setWidth(0.0f);
+            rect.setHeight(0.0f);
+        }
+    }
+
+    /**
+     * Returns the index of the first clipping context in use, searching from the specified index.
+     * Used by setupLayoutBounds() to assign layouts only to the clipping contexts in use.
+     *
+     * @param clipIndex the index to start searching from
+     * @return the index of the clipping context in use
+     */
+    private int findUsingClipIndex(int clipIndex) {
+        final int listSize = clippingContextListForMask.size();
+        while (clipIndex < listSize && !clippingContextListForMask.get(clipIndex).isUsing) {
+            clipIndex++;
+        }
+
+        // usingClipCount is the number of contexts whose isUsing is true,
+        // and setupLayoutBounds() calls this method only that many times, so a context in use is always found.
+        assert clipIndex < listSize;
+
+        return clipIndex;
+    }
+
+    /**
+     * Calculates the rectangle enclosing the vertices of one Drawable and merges it into the total rectangle.
+     * Drawables without valid vertices are ignored.
+     *
+     * @param model         the model instance
+     * @param drawableIndex the index of the target Drawable
+     * @param totalBounds   the rectangle to merge into {minX, minY, maxX, maxY}
+     */
+    private void mergeDrawableBounds(CubismModel model, int drawableIndex, float[] totalBounds) {
+        final float[] drawableVertices = model.getDrawableVertices(drawableIndex);
+        final int drawableVertexCount = model.getDrawableVertexCount(drawableIndex);
+        if (!calcDrawableVerticesBounds(drawableVertices, drawableVertexCount, tmpDrawableBounds)) {
+            return; // Skip because no valid vertex was found.
+        }
+        if (tmpDrawableBounds[0] < totalBounds[0]) {
+            totalBounds[0] = tmpDrawableBounds[0];
+        }
+        if (tmpDrawableBounds[1] < totalBounds[1]) {
+            totalBounds[1] = tmpDrawableBounds[1];
+        }
+        if (tmpDrawableBounds[2] > totalBounds[2]) {
+            totalBounds[2] = tmpDrawableBounds[2];
+        }
+        if (tmpDrawableBounds[3] > totalBounds[3]) {
+            totalBounds[3] = tmpDrawableBounds[3];
+        }
+    }
+
+    /**
+     * Temporary array for rectangle calculation {minX, minY, maxX, maxY} (for all Drawables)
+     */
+    private final float[] tmpTotalBounds = new float[4];
+
+    /**
+     * Temporary array for rectangle calculation {minX, minY, maxX, maxY} (for a single Drawable)
+     */
+    private final float[] tmpDrawableBounds = new float[4];
 }

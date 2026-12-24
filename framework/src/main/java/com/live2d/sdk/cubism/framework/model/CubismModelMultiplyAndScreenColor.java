@@ -165,7 +165,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setPartMultiplyColorEnabled(int partIndex, boolean value) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("setPartMultiplyColorEnabled", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setPartMultiplyColorEnabled", partIndex, model.getPartCount() - 1);
             return;
         }
 
@@ -186,7 +186,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public boolean getPartMultiplyColorEnabled(int partIndex) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("getPartMultiplyColorEnabled", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getPartMultiplyColorEnabled", partIndex, model.getPartCount() - 1);
             return false;
         }
 
@@ -202,7 +202,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setPartScreenColorEnabled(int partIndex, boolean value) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("setPartScreenColorEnabled", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setPartScreenColorEnabled", partIndex, model.getPartCount() - 1);
             return;
         }
 
@@ -223,7 +223,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public boolean getPartScreenColorEnabled(int partIndex) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("getPartScreenColorEnabled", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getPartScreenColorEnabled", partIndex, model.getPartCount() - 1);
             return false;
         }
 
@@ -251,7 +251,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setPartMultiplyColor(int partIndex, float r, float g, float b, float a) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("setPartMultiplyColor", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setPartMultiplyColor", partIndex, model.getPartCount() - 1);
             return;
         }
 
@@ -272,7 +272,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public CubismRenderer.CubismTextureColor getPartMultiplyColor(int partIndex) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("getPartMultiplyColor", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getPartMultiplyColor", partIndex, model.getPartCount() - 1);
             return new CubismRenderer.CubismTextureColor(1.0f, 1.0f, 1.0f, 1.0f);
         }
 
@@ -300,7 +300,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setPartScreenColor(int partIndex, float r, float g, float b, float a) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("setPartScreenColor", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setPartScreenColor", partIndex, model.getPartCount() - 1);
             return;
         }
 
@@ -321,7 +321,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public CubismRenderer.CubismTextureColor getPartScreenColor(int partIndex) {
         if (partIndex < 0 || model.getPartCount() <= partIndex) {
-            warnIndexOutOfRange("getPartScreenColor", partIndex, model.getPartCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getPartScreenColor", partIndex, model.getPartCount() - 1);
             return new CubismRenderer.CubismTextureColor(0.0f, 0.0f, 0.0f, 1.0f);
         }
 
@@ -336,7 +336,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setDrawableMultiplyColorEnabled(int drawableIndex, boolean value) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("setDrawableMultiplyColorEnabled", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setDrawableMultiplyColorEnabled", drawableIndex, model.getDrawableCount() - 1);
             return;
         }
 
@@ -351,7 +351,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public boolean getDrawableMultiplyColorEnabled(int drawableIndex) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("getDrawableMultiplyColorEnabled", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getDrawableMultiplyColorEnabled", drawableIndex, model.getDrawableCount() - 1);
             return false;
         }
 
@@ -366,7 +366,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setDrawableScreenColorEnabled(int drawableIndex, boolean value) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("setDrawableScreenColorEnabled", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setDrawableScreenColorEnabled", drawableIndex, model.getDrawableCount() - 1);
             return;
         }
 
@@ -381,7 +381,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public boolean getDrawableScreenColorEnabled(int drawableIndex) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("getDrawableScreenColorEnabled", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getDrawableScreenColorEnabled", drawableIndex, model.getDrawableCount() - 1);
             return false;
         }
 
@@ -409,7 +409,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setDrawableMultiplyColor(int drawableIndex, float r, float g, float b, float a) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("setDrawableMultiplyColor", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setDrawableMultiplyColor", drawableIndex, model.getDrawableCount() - 1);
             return;
         }
 
@@ -434,7 +434,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public CubismRenderer.CubismTextureColor getDrawableMultiplyColor(int drawableIndex) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("getDrawableMultiplyColor", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getDrawableMultiplyColor", drawableIndex, model.getDrawableCount() - 1);
             return new CubismRenderer.CubismTextureColor(1.0f, 1.0f, 1.0f, 1.0f);
         }
 
@@ -472,7 +472,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setDrawableScreenColor(int drawableIndex, float r, float g, float b, float a) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("setDrawableScreenColor", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setDrawableScreenColor", drawableIndex, model.getDrawableCount() - 1);
             return;
         }
 
@@ -497,7 +497,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public CubismRenderer.CubismTextureColor getDrawableScreenColor(int drawableIndex) {
         if (drawableIndex < 0 || model.getDrawableCount() <= drawableIndex) {
-            warnIndexOutOfRange("getDrawableScreenColor", drawableIndex, model.getDrawableCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getDrawableScreenColor", drawableIndex, model.getDrawableCount() - 1);
             return new CubismRenderer.CubismTextureColor(0.0f, 0.0f, 0.0f, 1.0f);
         }
 
@@ -523,7 +523,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setOffscreenMultiplyColorEnabled(int offscreenIndex, boolean value) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("setOffscreenMultiplyColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setOffscreenMultiplyColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
             return;
         }
 
@@ -538,7 +538,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public boolean getOffscreenMultiplyColorEnabled(int offscreenIndex) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("getOffscreenMultiplyColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenMultiplyColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
             return false;
         }
 
@@ -554,7 +554,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setOffscreenScreenColorEnabled(int offscreenIndex, boolean value) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("setOffscreenScreenColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setOffscreenScreenColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
             return;
         }
 
@@ -569,7 +569,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public boolean getOffscreenScreenColorEnabled(int offscreenIndex) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("getOffscreenScreenColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenScreenColorEnabled", offscreenIndex, model.getOffscreenCount() - 1);
             return false;
         }
 
@@ -597,7 +597,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setOffscreenMultiplyColor(int offscreenIndex, float r, float g, float b, float a) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("setOffscreenMultiplyColor", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setOffscreenMultiplyColor", offscreenIndex, model.getOffscreenCount() - 1);
             return;
         }
 
@@ -622,7 +622,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public CubismRenderer.CubismTextureColor getOffscreenMultiplyColor(int offscreenIndex) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("getOffscreenMultiplyColor", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenMultiplyColor", offscreenIndex, model.getOffscreenCount() - 1);
             return new CubismRenderer.CubismTextureColor(1.0f, 1.0f, 1.0f, 1.0f);
         }
 
@@ -663,7 +663,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public void setOffscreenScreenColor(int offscreenIndex, float r, float g, float b, float a) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("setOffscreenScreenColor", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("setOffscreenScreenColor", offscreenIndex, model.getOffscreenCount() - 1);
             return;
         }
 
@@ -688,7 +688,7 @@ public class CubismModelMultiplyAndScreenColor {
      */
     public CubismRenderer.CubismTextureColor getOffscreenScreenColor(int offscreenIndex) {
         if (offscreenIndex < 0 || model.getOffscreenCount() <= offscreenIndex) {
-            warnIndexOutOfRange("getOffscreenScreenColor", offscreenIndex, model.getOffscreenCount() - 1);
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenScreenColor", offscreenIndex, model.getOffscreenCount() - 1);
             return new CubismRenderer.CubismTextureColor(0.0f, 0.0f, 0.0f, 1.0f);
         }
 
@@ -706,10 +706,6 @@ public class CubismModelMultiplyAndScreenColor {
         color.a = tmpColor[3];
 
         return color;
-    }
-
-    private static void warnIndexOutOfRange(String funcName, int index, int range) {
-        CubismDebug.cubismLogWarning("%s() : index is out of range. index = %d, valid range = [0, %d].", funcName, index, range);
     }
 
     private void setPartColor(

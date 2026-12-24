@@ -66,6 +66,9 @@ public abstract class ACubismClippingContext {
         clippingIdCount = clipCount;
         // このコンテキストを保持するマネージャー
         owner = manager;
+
+        isUsing = false;
+        bufferIndex = 0;
     }
 
     /**

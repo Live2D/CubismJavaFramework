@@ -251,7 +251,11 @@ public class CubismModel {
      * @return パーツのID
      */
     public CubismId getPartId(int partIndex){
-        assert (0 <= partIndex && partIndex < partIds.size());
+        if (partIndex < 0 || partIds.size() <= partIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getPartId", partIndex, partIds.size() - 1);
+            return null;
+        }
+
         return partIds.get(partIndex);
     }
 
@@ -314,8 +318,10 @@ public class CubismModel {
             return;
         }
 
-        // Detect whether partIndex is not out of bounds index
-        assert 0 <= partIndex && partIndex < getPartCount();
+        if (partIndex < 0 || getPartCount() <= partIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setPartOpacity", partIndex, getPartCount() - 1);
+            return;
+        }
 
         partValues[partIndex].setOpacity(opacity);
     }
@@ -351,8 +357,10 @@ public class CubismModel {
             return notExistPartOpacities[index];
         }
 
-        // Detect whether partIndex is not out of bounds index
-        assert 0 <= partIndex && partIndex < getPartCount();
+        if (partIndex < 0 || getPartCount() <= partIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getPartOpacity", partIndex, getPartCount() - 1);
+            return 0.0f;
+        }
 
         return partValues[partIndex].getOpacity();
     }
@@ -364,6 +372,11 @@ public class CubismModel {
      * @return index of the parent part of the part
      */
     public int getPartParentPartIndex(int partIndex) {
+        if (partIndex < 0 || getPartCount() <= partIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getPartParentPartIndex", partIndex, getPartCount() - 1);
+            return -1;
+        }
+
         return model.getParts().getParentPartIndices()[partIndex];
     }
 
@@ -373,6 +386,11 @@ public class CubismModel {
      * @param partInfoIndex index of the part info
      */
     public void getPartChildDrawObjects(int partInfoIndex) {
+        if (partInfoIndex < 0 || partsHierarchy.size() <= partInfoIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getPartChildDrawObjects", partInfoIndex, partsHierarchy.size() - 1);
+            return;
+        }
+
         if (partsHierarchy.get(partInfoIndex).getChildObjectCount() < 1) {
             return;
         }
@@ -471,7 +489,11 @@ public class CubismModel {
      * @return パラメータのID
      */
     public CubismId getParameterId(int parameterIndex) {
-        assert (0 <= parameterIndex && parameterIndex < parameterIds.size());
+        if (parameterIndex < 0 || parameterIds.size() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterId", parameterIndex, parameterIds.size() - 1);
+            return null;
+        }
+
         return parameterIds.get(parameterIndex);
     }
 
@@ -491,6 +513,11 @@ public class CubismModel {
      * @return the type of parameter at the index specified by the argument
      */
     public CubismParameters.ParameterType getParameterType(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterType", parameterIndex, getParameterCount() - 1);
+            return CubismParameters.ParameterType.NORMAL;
+        }
+
         return model.getParameterViews()[parameterIndex].getType();
     }
 
@@ -501,6 +528,11 @@ public class CubismModel {
      * @return the maximum value of parameter
      */
     public float getParameterMaximumValue(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterMaximumValue", parameterIndex, getParameterCount() - 1);
+            return 0.0f;
+        }
+
         return model.getParameterViews()[parameterIndex].getMaximumValue();
     }
 
@@ -511,6 +543,11 @@ public class CubismModel {
      * @return the minimum value of parameter
      */
     public float getParameterMinimumValue(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterMinimumValue", parameterIndex, getParameterCount() - 1);
+            return 0.0f;
+        }
+
         return model.getParameterViews()[parameterIndex].getMinimumValue();
     }
 
@@ -521,6 +558,11 @@ public class CubismModel {
      * @return the default value of parameter
      */
     public float getParameterDefaultValue(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterDefaultValue", parameterIndex, getParameterCount() - 1);
+            return 0.0f;
+        }
+
         return model.getParameterViews()[parameterIndex].getDefaultValue();
     }
 
@@ -549,8 +591,10 @@ public class CubismModel {
             return value;
         }
 
-        // Detect whether partIndex is not out of bounds index
-        assert 0 <= parameterIndex && parameterIndex < getParameterCount();
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterValue", parameterIndex, getParameterCount() - 1);
+            return 0.0f;
+        }
 
         return parameterValues[parameterIndex].getValue();
     }
@@ -605,9 +649,10 @@ public class CubismModel {
             return;
         }
 
-
-        // Detect whether partIndex is not out of bounds index
-        assert 0 <= parameterIndex && parameterIndex < getParameterCount();
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setParameterValue", parameterIndex, getParameterCount() - 1);
+            return;
+        }
 
         CubismParameterView parameter = parameterValues[parameterIndex];
 
@@ -636,8 +681,10 @@ public class CubismModel {
             return false;
         }
 
-        // Detect whether partIndex is not out of bounds index
-        assert 0 <= parameterIndex && parameterIndex < getParameterCount();
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("isRepeat", parameterIndex, getParameterCount() - 1);
+            return false;
+        }
 
         boolean isRepeat;
 
@@ -665,8 +712,11 @@ public class CubismModel {
         if (this.notExistParameterIndices.contains(parameterIndex)) {
             return value;
         }
-        // In-index range detection
-        assert (0 <= parameterIndex && parameterIndex < getParameterCount());
+
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterRepeatValue", parameterIndex, getParameterCount() - 1);
+            return value;
+        }
 
         final float maxValue = this.model.getParameters().getMaximumValues()[parameterIndex];
         final float minValue = this.model.getParameters().getMinimumValues()[parameterIndex];
@@ -705,8 +755,10 @@ public class CubismModel {
             return value;
         }
 
-        // In-index range detection
-        assert (0 <= parameterIndex && parameterIndex < this.getParameterCount());
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterClampValue", parameterIndex, getParameterCount() - 1);
+            return value;
+        }
 
         final float maxValue = this.model.getParameters().getMaximumValues()[parameterIndex];
         final float minValue = this.model.getParameters().getMinimumValues()[parameterIndex];
@@ -722,6 +774,11 @@ public class CubismModel {
      * @return the raw data parameter repeat from the Cubism Core.
      */
     public boolean getParameterRepeats(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getParameterRepeats", parameterIndex, getParameterCount() - 1);
+            return false;
+        }
+
         return this.model.getParameters().getParameterRepeats()[parameterIndex];
     }
 
@@ -765,6 +822,13 @@ public class CubismModel {
      * @param weight weight
      */
     public void addParameterValue(int parameterIndex, float value, float weight) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            if (!notExistParameterIndices.contains(parameterIndex)) {
+                CubismDebug.checkIndexOutOfRangeError("addParameterValue", parameterIndex, getParameterCount() - 1);
+                return;
+            }
+        }
+
         setParameterValue(
             parameterIndex,
             getParameterValue(parameterIndex) + (value * weight)
@@ -811,6 +875,13 @@ public class CubismModel {
      * @param weight weight
      */
     public void multiplyParameterValue(int parameterIndex, float value, float weight) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            if (!notExistParameterIndices.contains(parameterIndex)) {
+                CubismDebug.checkIndexOutOfRangeError("multiplyParameterValue", parameterIndex, getParameterCount() - 1);
+                return;
+            }
+        }
+
         setParameterValue(
             parameterIndex,
             getParameterValue(parameterIndex) * (1.0f + (value - 1.0f) * weight)
@@ -852,7 +923,11 @@ public class CubismModel {
      * @return Drawable ID
      */
     public CubismId getDrawableId(int drawableIndex) {
-        assert (0 <= drawableIndex && drawableIndex < drawableIds.size());
+        if (drawableIndex < 0 || drawableIds.size() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableId", drawableIndex, drawableIds.size() - 1);
+            return null;
+        }
+
         return drawableIds.get(drawableIndex);
     }
 
@@ -863,6 +938,11 @@ public class CubismModel {
      * @return the texture index of Drawable
      */
     public int getDrawableTextureIndex(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableTextureIndex", drawableIndex, getDrawableCount() - 1);
+            return -1;
+        }
+
         return model.getDrawableViews()[drawableIndex].getTextureIndex();
     }
 
@@ -873,6 +953,11 @@ public class CubismModel {
      * @return the vertex index list of Drawable
      */
     public short[] getDrawableVertexIndices(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableVertexIndices", drawableIndex, getDrawableCount() - 1);
+            return null;
+        }
+
         return model.getDrawableViews()[drawableIndex].getIndices();
     }
 
@@ -883,6 +968,11 @@ public class CubismModel {
      * @return the number of vertex indices in Drawable
      */
     public int getDrawableVertexIndexCount(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableVertexIndexCount", drawableIndex, getDrawableCount() - 1);
+            return 0;
+        }
+
         return model.getDrawableViews()[drawableIndex].getIndices().length;
     }
 
@@ -893,6 +983,11 @@ public class CubismModel {
      * @return the number of vertex in Drawable
      */
     public int getDrawableVertexCount(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableVertexCount", drawableIndex, getDrawableCount() - 1);
+            return 0;
+        }
+
         return model.getDrawableViews()[drawableIndex].getVertexCount();
     }
 
@@ -903,6 +998,11 @@ public class CubismModel {
      * @return the vertex list of Drawable
      */
     public float[] getDrawableVertices(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableVertices", drawableIndex, getDrawableCount() - 1);
+            return null;
+        }
+
         return getDrawableVertexPositions(drawableIndex);
     }
 
@@ -913,6 +1013,11 @@ public class CubismModel {
      * @return the vertex positions list of Drawable
      */
     public float[] getDrawableVertexPositions(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableVertexPositions", drawableIndex, getDrawableCount() - 1);
+            return null;
+        }
+
         return model.getDrawableViews()[drawableIndex].getVertexPositions();
     }
 
@@ -923,6 +1028,11 @@ public class CubismModel {
      * @return the vertex UV list of Drawable
      */
     public float[] getDrawableVertexUvs(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableVertexUvs", drawableIndex, getDrawableCount() - 1);
+            return null;
+        }
+
         return model.getDrawableViews()[drawableIndex].getVertexUvs();
     }
 
@@ -933,6 +1043,11 @@ public class CubismModel {
      * @return the Drawable opacity
      */
     public float getDrawableOpacity(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableOpacity", drawableIndex, getDrawableCount() - 1);
+            return 0.0f;
+        }
+
         return model.getDrawableViews()[drawableIndex].getOpacity();
     }
 
@@ -943,6 +1058,11 @@ public class CubismModel {
      * @return multiply color of the drawable
      */
     public float[] getDrawableMultiplyColor(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableMultiplyColor", drawableIndex, getDrawableCount() - 1);
+            return new float[]{1.0f, 1.0f, 1.0f, 1.0f};
+        }
+
         return model.getDrawableViews()[drawableIndex].getMultiplyColors();
     }
 
@@ -953,6 +1073,11 @@ public class CubismModel {
      * @return screen color of the drawable
      */
     public float[] getDrawableScreenColor(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableScreenColor", drawableIndex, getDrawableCount() - 1);
+            return new float[]{0.0f, 0.0f, 0.0f, 1.0f};
+        }
+
         return model.getDrawableViews()[drawableIndex].getScreenColors();
     }
 
@@ -963,6 +1088,11 @@ public class CubismModel {
      * @return the index of the Drawable's parent part
      */
     public int getDrawableParentPartIndex(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableParentPartIndex", drawableIndex, getDrawableCount() - 1);
+            return -1;
+        }
+
         return model.getDrawableViews()[drawableIndex].getParentPartIndex();
     }
 
@@ -973,6 +1103,10 @@ public class CubismModel {
      * @return the blend mode of Drawable
      */
     public CubismBlendMode getDrawableBlendMode(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableBlendMode", drawableIndex, getDrawableCount() - 1);
+            return CubismBlendMode.NORMAL;
+        }
         final byte constantFlag = model.getDrawableViews()[drawableIndex].getConstantFlag();
         return isBitSet(constantFlag, CubismDrawableFlag.ConstantFlag.BLEND_ADDITIVE)
                ? CubismBlendMode.ADDITIVE
@@ -988,6 +1122,11 @@ public class CubismModel {
      * @return blend mode of the drawable
      */
     public csmBlendMode getDrawableBlendModeType(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableBlendModeType", drawableIndex, getDrawableCount() - 1);
+            return new csmBlendMode();
+        }
+
         // NOTE:
         //  事前に作成したListから該当するインスタンスを取得して値を更新して返す。
         //  これにより毎フレームのnewを回避しつつ、Drawable間でのインスタンス共有による事故を防ぐ。
@@ -1008,6 +1147,11 @@ public class CubismModel {
      * @return the invert setting of Drawable's mask
      */
     public boolean getDrawableInvertedMask(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableInvertedMask", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte constantFlag = model.getDrawableViews()[drawableIndex].getConstantFlag();
 
         return isBitSet(constantFlag, CubismDrawableFlag.ConstantFlag.IS_INVERTED_MASK);
@@ -1020,6 +1164,11 @@ public class CubismModel {
      * @return Drawable is visible, return true
      */
     public boolean getDrawableDynamicFlagIsVisible(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagIsVisible", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.IS_VISIBLE);
     }
@@ -1031,6 +1180,11 @@ public class CubismModel {
      * @return If the visible state is changed, return true
      */
     public boolean getDrawableDynamicFlagVisibilityDidChange(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagVisibilityDidChange", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.VISIBILITY_DID_CHANGE);
     }
@@ -1042,6 +1196,11 @@ public class CubismModel {
      * @return If the opacity of drawable is changed, return true
      */
     public boolean getDrawableDynamicFlagOpacityDidChange(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagOpacityDidChange", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.OPACITY_DID_CHANGE);
     }
@@ -1054,6 +1213,11 @@ public class CubismModel {
      * @return If DrawOrder of Drawable is changed, return true
      */
     public boolean getDrawableDynamicFlagDrawOrderDidChange(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagDrawOrderDidChange", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.DRAW_ORDER_DID_CHANGE);
     }
@@ -1065,6 +1229,11 @@ public class CubismModel {
      * @return If the drawing order of Drawable is changed, return true
      */
     public boolean getDrawableDynamicFlagRenderOrderDidChange(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagRenderOrderDidChange", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.RENDER_ORDER_DID_CHANGE);
     }
@@ -1076,6 +1245,11 @@ public class CubismModel {
      * @return If the vertex information of Drawable is changed, return true
      */
     public boolean getDrawableDynamicFlagVertexPositionsDidChange(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagVertexPositionsDidChange", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.VERTEX_POSITIONS_DID_CHANGE);
     }
@@ -1087,6 +1261,11 @@ public class CubismModel {
      * @return Whether the drawable's multiply and screen color is changed in the last CubismModel.update() method
      */
     public boolean getDrawableDynamicFlagBlendColorDidChange(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableDynamicFlagBlendColorDidChange", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         final byte dynamicFlag = model.getDrawableViews()[drawableIndex].getDynamicFlag();
         return isBitSet(dynamicFlag, CubismDrawableFlag.DynamicFlag.BLEND_COLOR_DID_CHANGE);
     }
@@ -1134,6 +1313,11 @@ public class CubismModel {
      * @return blend mode of the offscreen
      */
     public csmBlendMode getOffscreenBlendModeType(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenBlendModeType", offscreenIndex, getOffscreenCount() - 1);
+            return new csmBlendMode();
+        }
+
         // NOTE:
         //  事前に作成したListから該当するインスタンスを取得して値を更新して返す。
         //  これにより毎フレームのnewを回避しつつ、Offscreen間でのインスタンス共有による事故を防ぐ。
@@ -1194,6 +1378,11 @@ public class CubismModel {
      * @return owner ID
      */
     public CubismId getOffscreenOwnerId(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenOwnerId", offscreenIndex, getOffscreenCount() - 1);
+            return null;
+        }
+
         final int ownerIndex = model.getOffscreenRendering().getOwnerIndices()[offscreenIndex];
         return CubismFramework.getIdManager().getId(model.getParts().getIds()[ownerIndex]);
     }
@@ -1205,6 +1394,11 @@ public class CubismModel {
      * @return multiply color of the offscreen
      */
     public float[] getOffscreenMultiplyColor(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenMultiplyColor", offscreenIndex, getOffscreenCount() - 1);
+            return new float[]{1.0f, 1.0f, 1.0f, 1.0f};
+        }
+
         final float[][] offscreenColors = model.getOffscreenRendering().getMultiplyColors();
         return offscreenColors[offscreenIndex];
     }
@@ -1216,6 +1410,11 @@ public class CubismModel {
      * @return screen color of the offscreen
      */
     public float[] getOffscreenScreenColor(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenScreenColor", offscreenIndex, getOffscreenCount() - 1);
+            return new float[]{0.0f, 0.0f, 0.0f, 1.0f};
+        }
+
         final float[][] offscreenColors = model.getOffscreenRendering().getScreenColors();
         return offscreenColors[offscreenIndex];
     }
@@ -1229,6 +1428,11 @@ public class CubismModel {
      * @return Inverted mask setting of the offscreen. true if inverted.
      */
     public boolean getOffscreenInvertedMask(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenInvertedMask", offscreenIndex, getOffscreenCount() - 1);
+            return false;
+        }
+
         final byte[] constantFlags = model.getOffscreenRendering().getConstantFlags();
         return isBitSet(constantFlags[offscreenIndex], CubismDrawableFlag.ConstantFlag.IS_INVERTED_MASK);
     }
@@ -1240,8 +1444,9 @@ public class CubismModel {
      * @return offscreen opacity
      */
     public float getOffscreenOpacity(int offscreenIndex) {
-        if (offscreenIndex < 0 || offscreenIndex >= model.getOffscreenRendering().getCount()) {
-            return 1.0f;    // オフスクリーンが無いのでスキップ
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenOpacity", offscreenIndex, getOffscreenCount() - 1);
+            return 1.0f;
         }
 
         return model.getOffscreenRendering().getOpacities()[offscreenIndex];
@@ -1340,6 +1545,11 @@ public class CubismModel {
      * @return the culling inforamtion of Drawable
      */
     public boolean getDrawableCulling(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getDrawableCulling", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         if (getOverrideFlagForModelCullings() || getOverrideFlagForDrawableCullings(drawableIndex)) {
             return userDrawableCullings.get(drawableIndex).isCulling;
         }
@@ -1355,6 +1565,11 @@ public class CubismModel {
      * @param isCulling true to enable culling, false to disable
      */
     public void setDrawableCulling(int drawableIndex, boolean isCulling) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setDrawableCulling", drawableIndex, getDrawableCount() - 1);
+            return;
+        }
+
         userDrawableCullings.get(drawableIndex).isCulling = isCulling;
     }
 
@@ -1365,6 +1580,11 @@ public class CubismModel {
      * @return culling information of the offscreen
      */
     public boolean getOffscreenCulling(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOffscreenCulling", offscreenIndex, getOffscreenCount() - 1);
+            return false;
+        }
+
         if (getOverrideFlagForModelCullings() || getOverrideFlagForOffscreenCullings(offscreenIndex)) {
             return userOffscreenCullings.get(offscreenIndex).isCulling;
         }
@@ -1382,6 +1602,11 @@ public class CubismModel {
      * @param isCulling      true enable culling, false to disable
      */
     public void setOffscreenCulling(int offscreenIndex, boolean isCulling) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setOffscreenCulling", offscreenIndex, getOffscreenCount() - 1);
+            return;
+        }
+
         userOffscreenCullings.get(offscreenIndex).isCulling = isCulling;
     }
 
@@ -1403,12 +1628,33 @@ public class CubismModel {
     }
 
     /**
+     * Returns the flag indicating whether to override the parameter repeat.
+     *
+     * @param parameterIndex Parameter index
+     *
+     * @return true if the parameter repeat is overridden, false otherwise.
+     */
+    public boolean getOverrideFlagForParameterRepeat(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOverrideFlagForParameterRepeat", parameterIndex, getParameterCount() - 1);
+            return false;
+        }
+
+        return this.userParameterRepeatDataList.get(parameterIndex).isOverridden;
+    }
+
+    /**
      * Sets the flag indicating whether to override the parameter repeat.
      *
      * @param parameterIndex Parameter index
      * @param value true if it is to be overridden; otherwise, false.
      */
     public void setOverrideFlagForParameterRepeat(int parameterIndex, boolean value) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setOverrideFlagForParameterRepeat", parameterIndex, getParameterCount() - 1);
+            return;
+        }
+
         this.userParameterRepeatDataList.get(parameterIndex).isOverridden = value;
     }
 
@@ -1420,6 +1666,11 @@ public class CubismModel {
      * @return true if repeating, false otherwise.
      */
     public boolean getRepeatFlagForParameterRepeat(int parameterIndex) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getRepeatFlagForParameterRepeat", parameterIndex, getParameterCount() - 1);
+            return false;
+        }
+
         return this.userParameterRepeatDataList.get(parameterIndex).isParameterRepeated;
     }
 
@@ -1430,6 +1681,11 @@ public class CubismModel {
      * @param value true to enable repeating, false otherwise.
      */
     public void setRepeatFlagForParameterRepeat(int parameterIndex, boolean value) {
+        if (parameterIndex < 0 || getParameterCount() <= parameterIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setRepeatFlagForParameterRepeat", parameterIndex, getParameterCount() - 1);
+            return;
+        }
+
         this.userParameterRepeatDataList.get(parameterIndex).isParameterRepeated = value;
     }
 
@@ -1492,6 +1748,11 @@ public class CubismModel {
      * @return true to use the SDK's culling settings, false to use the model's culling settings
      */
     public boolean getOverrideFlagForDrawableCullings(int drawableIndex) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOverrideFlagForDrawableCullings", drawableIndex, getDrawableCount() - 1);
+            return false;
+        }
+
         return userDrawableCullings.get(drawableIndex).isOverridden;
     }
 
@@ -1514,6 +1775,11 @@ public class CubismModel {
      * @param value         true to use the SDK's culling settings, false to use the model's culling settings
      */
     public void setOverrideFlagForDrawableCullings(int drawableIndex, boolean value) {
+        if (drawableIndex < 0 || getDrawableCount() <= drawableIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setOverrideFlagForDrawableCullings", drawableIndex, getDrawableCount() - 1);
+            return;
+        }
+
         userDrawableCullings.get(drawableIndex).isOverridden = value;
     }
 
@@ -1524,6 +1790,11 @@ public class CubismModel {
      * @return true to use the SDK's culling settings, false to use the model's culling settings
      */
     public boolean getOverrideFlagForOffscreenCullings(int offscreenIndex) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("getOverrideFlagForOffscreenCullings", offscreenIndex, getOffscreenCount() - 1);
+            return false;
+        }
+
         return userOffscreenCullings.get(offscreenIndex).isOverridden;
     }
 
@@ -1534,6 +1805,11 @@ public class CubismModel {
      * @param value          true to use the SDK's culling settings, false to use the model's culling settings
      */
     public void setOverrideFlagForOffscreenCullings(int offscreenIndex, boolean value) {
+        if (offscreenIndex < 0 || getOffscreenCount() <= offscreenIndex) {
+            CubismDebug.checkIndexOutOfRangeError("setOverrideFlagForOffscreenCullings", offscreenIndex, getOffscreenCount() - 1);
+            return;
+        }
+
         userOffscreenCullings.get(offscreenIndex).isOverridden = value;
     }
 

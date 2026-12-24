@@ -10,7 +10,7 @@ Live2D Cubism Editor で出力したモデルをアプリケーションで利�
 
 ## 対応Javaバージョン
 
-このFrameworkは**Java SE 7**以上でコンパイルが可能です。
+このFrameworkは**Java SE 8**以上でコンパイルが可能です。
 
 ## ライセンス
 

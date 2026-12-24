@@ -112,7 +112,12 @@ public class CubismRendererAndroid extends CubismRenderer {
 
             for (int i = 0; i < maskBufferCount; i++) {
                 CubismRenderTargetAndroid mask = new CubismRenderTargetAndroid();
-                mask.createRenderTarget(drawableClippingManager.getClippingMaskBufferSize(), null);
+                mask.createRenderTarget(
+                    (int) drawableClippingManager.getClippingMaskBufferSize().x,
+                    (int) drawableClippingManager.getClippingMaskBufferSize().y,
+                    null,
+                    GL_LINEAR
+                );
 
                 drawableMasks[i] = mask;
             }
@@ -131,7 +136,12 @@ public class CubismRendererAndroid extends CubismRenderer {
             offscreenMasks = new CubismRenderTargetAndroid[maskBufferCount];
             for (int i = 0; i < maskBufferCount; i++) {
                 CubismRenderTargetAndroid offscreenMask = new CubismRenderTargetAndroid();
-                offscreenMask.createRenderTarget(offscreenClippingManager.getClippingMaskBufferSize());
+                offscreenMask.createRenderTarget(
+                    (int) offscreenClippingManager.getClippingMaskBufferSize().x,
+                    (int) offscreenClippingManager.getClippingMaskBufferSize().y,
+                    null,
+                    GL_LINEAR
+                );
                 offscreenMasks[i] = offscreenMask;
             }
         }
@@ -540,7 +550,12 @@ public class CubismRendererAndroid extends CubismRenderer {
                 CubismRenderTargetAndroid drawableMask = drawableMasks[i];
 
                 if (!drawableMask.isSameSize(drawableClippingManager.getClippingMaskBufferSize())) {
-                    drawableMask.createRenderTarget(drawableClippingManager.getClippingMaskBufferSize(), null);
+                    drawableMask.createRenderTarget(
+                        (int) drawableClippingManager.getClippingMaskBufferSize().x,
+                        (int) drawableClippingManager.getClippingMaskBufferSize().y,
+                        null,
+                        GL_LINEAR
+                    );
                 }
             }
 
@@ -565,7 +580,12 @@ public class CubismRendererAndroid extends CubismRenderer {
                 CubismRenderTargetAndroid offscreenMask = offscreenMasks[i];
 
                 if (!offscreenMask.isSameSize(offscreenClippingManager.getClippingMaskBufferSize())) {
-                    offscreenMask.createRenderTarget(offscreenClippingManager.getClippingMaskBufferSize(), null);
+                    offscreenMask.createRenderTarget(
+                        (int) offscreenClippingManager.getClippingMaskBufferSize().x,
+                        (int) offscreenClippingManager.getClippingMaskBufferSize().y,
+                        null,
+                        GL_LINEAR
+                    );
                 }
             }
 
@@ -681,29 +701,26 @@ public class CubismRendererAndroid extends CubismRenderer {
             : null;
 
         // マスクを描く必要がある
-        if (clipContext != null && isUsingHighPrecisionMask()) {
-            // 描くことになっていた
-            if (clipContext.isUsing) {
-                // 生成したRenderTargetと同じサイズでビューポートを設定
-                glViewport(
-                    0,
-                    0,
-                    (int) drawableClippingManager.getClippingMaskBufferSize().x,
-                    (int) drawableClippingManager.getClippingMaskBufferSize().y
-                );
+        if (clipContext != null && isUsingHighPrecisionMask() && clipContext.isUsing) {
+            // 生成したRenderTargetと同じサイズでビューポートを設定
+            glViewport(
+                0,
+                0,
+                (int) drawableClippingManager.getClippingMaskBufferSize().x,
+                (int) drawableClippingManager.getClippingMaskBufferSize().y
+            );
 
-                // バッファをクリアする
-                preDraw();
+            // バッファをクリアする
+            preDraw();
 
-                // マスク描画処理
-                // マスク用RenderTextureをactiveにセット
-                getDrawableMaskBuffer(clipContext.bufferIndex).beginDraw(currentFBO);
+            // マスク描画処理
+            // マスク用RenderTextureをactiveにセット
+            getDrawableMaskBuffer(clipContext.bufferIndex).beginDraw(currentFBO);
 
-                // マスクをクリアする。
-                // 1が無効（描かれない領域）、0が有効（描かれる）領域。（シェーダーでCd*Csで0に近い値をかけてマスクを作る。1をかけると何も起こらない。）
-                glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-                glClear(GL_COLOR_BUFFER_BIT);
-            }
+            // マスクをクリアする。
+            // 1が無効（描かれない領域）、0が有効（描かれる）領域。（シェーダーでCd*Csで0に近い値をかけてマスクを作る。1をかけると何も起こらない。）
+            glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+            glClear(GL_COLOR_BUFFER_BIT);
 
             final int clipDrawCount = clipContext.clippingIdCount;
             for (int index = 0; index < clipDrawCount; index++) {
@@ -734,6 +751,11 @@ public class CubismRendererAndroid extends CubismRenderer {
             );
 
             preDraw();
+        }
+
+        // マスクが使用されていない場合はクリッピングコンテキストをセットしない
+        if (clipContext != null && !clipContext.isUsing) {
+            clipContext = null;
         }
 
         // クリッピングマスクをセットする
@@ -866,29 +888,26 @@ public class CubismRendererAndroid extends CubismRenderer {
             : null;
 
         // マスクを描く必要がある。
-        if (clipContext != null && isUsingHighPrecisionMask()) {
-            // 描くことになっていた。
-            if (clipContext.isUsing) {
-                // 生成したRenderTargetと同じサイズでビューポートを設定
-                glViewport(
-                    0,
-                    0,
-                    (int) offscreenClippingManager.getClippingMaskBufferSize().x,
-                    (int) offscreenClippingManager.getClippingMaskBufferSize().y
-                );
+        if (clipContext != null && isUsingHighPrecisionMask() && clipContext.isUsing) {
+            // 生成したRenderTargetと同じサイズでビューポートを設定
+            glViewport(
+                0,
+                0,
+                (int) offscreenClippingManager.getClippingMaskBufferSize().x,
+                (int) offscreenClippingManager.getClippingMaskBufferSize().y
+            );
 
-                // バッファをクリアする。
-                preDraw();
+            // バッファをクリアする。
+            preDraw();
 
-                // ----- マスク描画処理 ----- //
-                // マスク用RenderTargetをactiveにセット
-                getOffscreenMaskBuffer(clipContext.bufferIndex).beginDraw(currentFBO);
+            // ----- マスク描画処理 ----- //
+            // マスク用RenderTargetをactiveにセット
+            getOffscreenMaskBuffer(clipContext.bufferIndex).beginDraw(currentFBO);
 
-                // マスクをクリアする。
-                // 1が無効（描かれない領域）、0が有効（描かれる）領域。（シェーダーでCd*Csで0に近い値をかけてマスクを作る。1をかけると何も起こらない。）
-                glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-                glClear(GL_COLOR_BUFFER_BIT);
-            }
+            // マスクをクリアする。
+            // 1が無効（描かれない領域）、0が有効（描かれる）領域。（シェーダーでCd*Csで0に近い値をかけてマスクを作る。1をかけると何も起こらない。）
+            glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+            glClear(GL_COLOR_BUFFER_BIT);
 
             final int clipDrawCount = clipContext.clippingIdCount;
             for (int index = 0; index < clipDrawCount; index++) {
@@ -920,6 +939,11 @@ public class CubismRendererAndroid extends CubismRenderer {
 
             // バッファをクリアする。
             preDraw();
+        }
+
+        // マスクが使用されていない場合はクリッピングコンテキストをセットしない
+        if (clipContext != null && !clipContext.isUsing) {
+            clipContext = null;
         }
 
         // クリッピングマスクをセットする。

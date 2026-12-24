@@ -107,6 +107,11 @@ class CubismClippingManagerAndroid extends ACubismClippingManager<
         for (int j = 0; j < clippingContextListForMask.size(); j++) {
             CubismClippingContextAndroid clipContext = clippingContextListForMask.get(j);
 
+            // Skip if the clipping context is not in use.
+            if (!clipContext.isUsing) {
+                continue;
+            }
+
             // The enclosing rectangle in logical coordinates of all drawing objects that use this mask.
             csmRectF allClippedDrawRect = clipContext.allClippedDrawRect;
             // Fit the mask in here.

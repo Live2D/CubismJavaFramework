@@ -10,7 +10,7 @@ It provides various functions for displaying and manipulating the model. It is u
 
 ## Supported Java Versions
 
-This framework can be compiled with **Java SE 7** or higher.
+This framework can be compiled with **Java SE 8** or higher.
 
 ## License
 
